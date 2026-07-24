@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#E8722C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="唐沢やきそば">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" href="./icons/favicon.png">
+<title>唐沢やきそば 原価・利益管理</title>
+<style>
+:root{
+  --bg:#FFF8EE;
+  --card:#FFFFFF;
+  --primary:#E8722C;
+  --primary-dark:#C85A1E;
+  --primary-light:#FBD9BD;
+  --wood:#A9743F;
+  --wood-dark:#7A5230;
+  --wood-light:#E7CDA5;
+  --text:#4A3423;
+  --text-light:#93715A;
+  --green:#3FA875;
+  --green-bg:#E4F5EC;
+  --yellow:#E0A730;
+  --yellow-bg:#FCF1DC;
+  --red:#D9534F;
+  --red-bg:#FCE6E5;
+  --radius-lg:22px;
+  --radius-md:16px;
+  --radius-sm:10px;
+  --shadow:0 6px 16px rgba(122,82,48,0.14);
+  --shadow-sm:0 2px 8px rgba(122,82,48,0.10);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","游ゴシック体",sans-serif;
+  background:
+    radial-gradient(circle at 15% 0%, #FFEBD6 0%, transparent 45%),
+    var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overscroll-behavior-y:none;
+  padding-bottom:86px;
+}
+button{font-family:inherit;}
+h1,h2,h3,p{margin:0;}
+.hidden{display:none !important;}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky; top:0; z-index:20;
+  background:linear-gradient(180deg, var(--wood-dark), var(--wood));
+  background-image:
+    repeating-linear-gradient(100deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 2px, transparent 2px, transparent 14px),
+    linear-gradient(180deg, var(--wood-dark), var(--wood));
+  color:#fff;
+  padding:14px 16px 12px;
+  display:flex; align-items:center; gap:10px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.18);
+}
+.topbar .logo{
+  width:38px;height:38px;border-radius:50%;
+  background:var(--primary);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px; flex-shrink:0;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,0.15);
+}
+.topbar .titles{line-height:1.2;}
+.topbar .titles .main{font-size:15px;font-weight:700;letter-spacing:0.5px;}
+.topbar .titles .sub{font-size:11px;opacity:0.8;}
+
+/* ---------- page container ---------- */
+.page{padding:16px 14px 24px; max-width:520px; margin:0 auto; animation:fadeIn .25s ease;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+.section-title{
+  font-size:15px; font-weight:700; color:var(--text);
+  margin:22px 0 10px 4px; display:flex; align-items:center; gap:6px;
+}
+.section-title .em{font-size:16px;}
+
+/* ---------- cards ---------- */
+.card{
+  background:var(--card);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-sm);
+  padding:16px;
+  margin-bottom:14px;
+  border-bottom:5px solid var(--wood-light);
+}
+.card.tight{padding:14px;}
+.card.plain{border-bottom:5px solid transparent;}
+
+/* hero / greeting card */
+.hero{
+  background:linear-gradient(160deg, var(--primary) 0%, #F09454 60%, #F4A868 100%);
+  color:#fff;
+  border-radius:var(--radius-lg);
+  padding:20px 18px 18px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  margin-bottom:16px;
+  border-bottom:6px solid var(--primary-dark);
+}
+.hero .date{font-size:12px; opacity:0.85; font-weight:600;}
+.hero .msg{font-size:17px; font-weight:700; margin-top:6px; line-height:1.5; max-width:80%;}
+.steam{position:absolute; right:14px; top:10px; width:46px; height:46px; opacity:0.9;}
+.steam span{
+  position:absolute; bottom:0; width:4px; height:22px; border-radius:4px;
+  background:rgba(255,255,255,0.85);
+  animation:steamRise 2.6s ease-in-out infinite;
+}
+.steam span:nth-child(1){left:6px; animation-delay:0s;}
+.steam span:nth-child(2){left:20px; animation-delay:.5s;}
+.steam span:nth-child(3){left:34px; animation-delay:1s;}
+@keyframes steamRise{
+  0%{transform:translateY(0) scaleY(0.6); opacity:0;}
+  25%{opacity:0.9;}
+  100%{transform:translateY(-26px) scaleY(1.2); opacity:0;}
+}
+.bowlmark{position:absolute; right:10px; bottom:-10px; font-size:54px; opacity:0.18;}
+
+/* stat grid */
+.stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.stat-card{
+  background:var(--card); border-radius:var(--radius-md); padding:12px 10px;
+  box-shadow:var(--shadow-sm); text-align:center; border-bottom:4px solid var(--wood-light);
+}
+.stat-card .num{font-size:22px; font-weight:800; color:var(--primary-dark);}
+.stat-card .num.alert{color:var(--red);}
+.stat-card .lbl{font-size:11px; color:var(--text-light); margin-top:2px; font-weight:600;}
+
+/* score gauge */
+.score-wrap{display:flex; align-items:center; gap:16px;}
+.gauge{width:104px; height:104px; flex-shrink:0; position:relative;}
+.gauge svg{transform:rotate(-90deg);}
+.gauge .num{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  flex-direction:column;
+}
+.gauge .num b{font-size:26px; color:var(--text);}
+.gauge .num small{font-size:10px; color:var(--text-light);}
+.score-comment{font-size:13px; line-height:1.6; color:var(--text);}
+
+/* buttons */
+.btn{
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  border:none; border-radius:999px; padding:15px 18px;
+  font-size:15px; font-weight:800; cursor:pointer;
+  transition:transform .12s ease, box-shadow .12s ease;
+  width:100%;
+}
+.btn:active{transform:scale(0.96);}
+.btn-primary{background:linear-gradient(180deg, var(--primary), var(--primary-dark)); color:#fff; box-shadow:0 5px 0 #A6481A, var(--shadow-sm);}
+.btn-primary:active{box-shadow:0 2px 0 #A6481A;}
+.btn-outline{background:#fff; color:var(--primary-dark); border:2px solid var(--primary-light); box-shadow:var(--shadow-sm);}
+.btn-wood{background:linear-gradient(180deg, var(--wood), var(--wood-dark)); color:#fff; box-shadow:0 5px 0 #5C3E22;}
+.btn-wood:active{box-shadow:0 2px 0 #5C3E22;}
+.btn-sm{padding:9px 14px; font-size:13px; width:auto;}
+.btn-danger{background:#fff; color:var(--red); border:2px solid #F3C6C4;}
+.btn-row{display:flex; gap:10px; margin-top:10px;}
+.btn-row .btn{flex:1;}
+
+.fab{
+  position:fixed; right:18px; bottom:96px; z-index:30;
+  width:58px; height:58px; border-radius:50%;
+  background:linear-gradient(180deg, var(--primary), var(--primary-dark));
+  color:#fff; font-size:28px; border:none;
+  box-shadow:0 6px 14px rgba(200,90,30,0.45);
+  display:flex; align-items:center; justify-content:center;
+}
+.fab:active{transform:scale(0.92);}
+
+/* bottom nav */
+.bottomnav{
+  position:fixed; left:0; right:0; bottom:0; z-index:25;
+  background:#fff; border-top:1px solid #F0E2D0;
+  display:flex; padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+  box-shadow:0 -4px 14px rgba(122,82,48,0.10);
+}
+.navbtn{
+  flex:1; background:none; border:none; padding:6px 2px;
+  display:flex; flex-direction:column; align-items:center; gap:2px;
+  color:var(--text-light); font-size:10px; font-weight:700;
+}
+.navbtn .ic{font-size:20px;}
+.navbtn.active{color:var(--primary-dark);}
+.navbtn.active .ic{transform:translateY(-1px);}
+
+/* menu cards */
+.summarybar{display:flex; gap:10px; margin-bottom:14px;}
+.legend-box{
+  display:flex; justify-content:space-between; gap:6px;
+  background:var(--card); border-radius:var(--radius-md); padding:10px 12px;
+  box-shadow:var(--shadow-sm); margin-bottom:12px; border-bottom:4px solid var(--wood-light);
+}
+.legend-item{display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--text-light); font-weight:600;}
+.legend-item b{color:var(--text); font-weight:800;}
+.legend-dot{width:10px; height:10px; border-radius:50%; flex-shrink:0;}
+.legend-dot.green{background:var(--green);}
+.legend-dot.yellow{background:var(--yellow);}
+.legend-dot.red{background:var(--red);}
+.summarybar .card{flex:1; text-align:center; margin-bottom:0;}
+.summarybar .card .v{font-size:20px; font-weight:800; color:var(--primary-dark);}
+.summarybar .card .l{font-size:11px; color:var(--text-light); font-weight:600;}
+
+.chips{display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:12px;}
+.chip{
+  flex-shrink:0; padding:8px 16px; border-radius:999px; font-size:13px; font-weight:700;
+  background:#fff; color:var(--text-light); border:2px solid #F0E2D0; white-space:nowrap;
+}
+.chip.active{background:var(--primary); color:#fff; border-color:var(--primary);}
+
+.menucard{
+  background:var(--card); border-radius:var(--radius-lg); padding:14px 16px;
+  margin-bottom:12px; box-shadow:var(--shadow-sm);
+  border-bottom:6px solid var(--wood-light);
+  position:relative;
+}
+.menucard.dot-green{border-bottom-color:var(--green);}
+.menucard.dot-yellow{border-bottom-color:var(--yellow);}
+.menucard.dot-red{border-bottom-color:var(--red);}
+.menucard .row1{display:flex; justify-content:space-between; align-items:flex-start;}
+.menucard .name{font-size:16px; font-weight:800;}
+.menucard .cat{font-size:11px; color:var(--text-light); font-weight:600; margin-top:2px;}
+.menucard .dot{font-size:15px;}
+.menucard .metrics{display:flex; gap:14px; margin-top:10px; flex-wrap:wrap;}
+.menucard .metric{font-size:12px; color:var(--text-light);}
+.menucard .metric b{display:block; font-size:15px; color:var(--text); font-weight:800;}
+.menucard .metric b.green{color:var(--green);}
+.menucard .metric b.yellow{color:var(--yellow);}
+.menucard .metric b.red{color:var(--red);}
+.badge-nodata{
+  display:inline-block; font-size:11px; color:#fff; background:var(--text-light);
+  padding:3px 8px; border-radius:8px; margin-top:8px;
+}
+
+/* forms */
+.field{margin-bottom:14px;}
+.field label{display:block; font-size:12px; font-weight:700; color:var(--text-light); margin-bottom:6px;}
+.field input[type=text], .field input[type=number], .field select, .field textarea{
+  width:100%; border:2px solid #F0E2D0; border-radius:var(--radius-sm);
+  padding:12px 12px; font-size:15px; font-family:inherit; background:#FFFDF9; color:var(--text);
+}
+.field input:focus, .field select:focus, .field textarea:focus{outline:none; border-color:var(--primary-light);}
+.field textarea{resize:vertical; min-height:60px;}
+.cat-select{display:flex; gap:8px; flex-wrap:wrap;}
+.cat-btn{
+  flex:1; min-width:70px; text-align:center; padding:12px 6px; border-radius:var(--radius-sm);
+  border:2px solid #F0E2D0; background:#fff; font-size:12px; font-weight:700; color:var(--text-light);
+}
+.cat-btn.active{background:var(--primary-light); border-color:var(--primary); color:var(--primary-dark);}
+.cat-btn .em{display:block; font-size:20px; margin-bottom:2px;}
+
+/* ingredient rows */
+.ing-card{
+  background:#FFFDF9; border:2px dashed #EAD9BC; border-radius:var(--radius-md);
+  padding:12px; margin-bottom:10px; position:relative;
+}
+.ing-card .grid2{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.ing-card .grid3{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;}
+.ing-card input{
+  border:1.5px solid #F0E2D0; border-radius:8px; padding:9px 8px; font-size:13px; width:100%;
+  font-family:inherit; background:#fff;
+}
+.ing-card .miniLabel{font-size:10px; color:var(--text-light); font-weight:700; margin-bottom:3px; display:block;}
+.ing-remove{
+  position:absolute; top:8px; right:8px; background:#fff; border:1.5px solid #F3C6C4; color:var(--red);
+  border-radius:50%; width:26px; height:26px; font-size:14px; line-height:1;
+}
+.ing-cost{margin-top:8px; font-size:12px; color:var(--text-light);}
+.ing-cost b{color:var(--primary-dark); font-size:14px;}
+
+.totalsbox{
+  background:linear-gradient(160deg, var(--wood-light), #F3E4C9);
+  border-radius:var(--radius-md); padding:14px; margin:16px 0;
+}
+.totalsbox .row{display:flex; justify-content:space-between; padding:4px 0; font-size:13px;}
+.totalsbox .row b{font-size:15px;}
+.totalsbox .row b.green{color:var(--green);}
+.totalsbox .row b.yellow{color:#B5790E;}
+.totalsbox .row b.red{color:var(--red);}
+
+/* target chips */
+.target-chips{display:flex; gap:8px; flex-wrap:wrap;}
+.target-chip{
+  padding:10px 0; flex:1; min-width:60px; text-align:center; border-radius:999px;
+  border:2px solid #F0E2D0; background:#fff; font-size:13px; font-weight:800; color:var(--text-light);
+}
+.target-chip.active{background:var(--green-bg); border-color:var(--green); color:#1F7A4E;}
+
+.advice-box{
+  background:var(--green-bg); border-radius:var(--radius-md); padding:12px 14px; margin-top:10px;
+  font-size:13px; line-height:1.6; color:#1F7A4E; font-weight:600;
+}
+.advice-box.warn{background:var(--red-bg); color:#A33A36;}
+.advice-box.info{background:var(--yellow-bg); color:#8A6415;}
+
+/* slider */
+.sim-price{font-size:26px; font-weight:800; text-align:center; color:var(--primary-dark); margin-bottom:6px;}
+input[type=range]{width:100%; accent-color:var(--primary);}
+.sim-grid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:12px;}
+.sim-item{background:#fff; border-radius:var(--radius-sm); text-align:center; padding:10px 4px; box-shadow:var(--shadow-sm);}
+.sim-item .l{font-size:10px; color:var(--text-light); font-weight:700;}
+.sim-item .v{font-size:15px; font-weight:800; margin-top:2px;}
+
+/* ranking */
+.rank-row{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #F5EBDB;}
+.rank-row:last-child{border-bottom:none;}
+.rank-medal{font-size:20px; width:26px; text-align:center;}
+.rank-name{flex:1; font-size:14px; font-weight:700;}
+.rank-val{font-size:14px; font-weight:800; color:var(--primary-dark);}
+
+/* set proposal */
+.set-row{display:flex; align-items:center; gap:10px; padding:10px 12px; background:#FFF6EC; border-radius:var(--radius-sm); margin-bottom:8px;}
+.set-row .arrow{color:var(--primary); font-weight:800;}
+.set-row .txt{font-size:13px; flex:1;}
+
+/* history */
+.select-full{width:100%; border:2px solid #F0E2D0; border-radius:var(--radius-sm); padding:12px; font-size:14px; font-family:inherit; background:#fff; margin-bottom:12px;}
+.legend{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:8px;}
+.legend .item{display:flex; align-items:center; gap:5px; font-size:11px; font-weight:700; color:var(--text-light);}
+.legend .dotcol{width:10px; height:10px; border-radius:3px;}
+canvas{width:100%; height:220px; display:block;}
+.hist-table{width:100%; border-collapse:collapse; font-size:12px; margin-top:10px;}
+.hist-table th, .hist-table td{padding:8px 4px; text-align:center; border-bottom:1px solid #F5EBDB;}
+.hist-table th{color:var(--text-light); font-weight:700;}
+
+/* report */
+.report-header{text-align:center; margin-bottom:16px;}
+.report-header .em{font-size:34px;}
+.report-header h2{font-size:18px; margin-top:4px;}
+.report-header .period{font-size:12px; color:var(--text-light); margin-top:2px;}
+.report-line{display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed #EAD9BC; font-size:13px;}
+.report-line b{font-size:15px;}
+.diff-up{color:var(--red);}
+.diff-down{color:var(--green);}
+
+/* modal */
+.modal-bg{
+  position:fixed; inset:0; background:rgba(74,52,35,0.45); z-index:50;
+  display:flex; align-items:flex-end; justify-content:center;
+}
+.modal{
+  background:#fff; width:100%; max-width:520px; border-radius:24px 24px 0 0;
+  padding:20px 18px calc(20px + env(safe-area-inset-bottom)); max-height:85vh; overflow-y:auto;
+  animation:slideUp .25s ease;
+}
+@keyframes slideUp{from{transform:translateY(30px); opacity:0;} to{transform:translateY(0); opacity:1;}}
+.modal-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;}
+.modal-head h3{font-size:17px; font-weight:800;}
+.modal-close{background:#F5EBDB; border:none; width:32px; height:32px; border-radius:50%; font-size:16px; color:var(--text-light);}
+
+.toast{
+  position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:60;
+  background:var(--text); color:#fff; padding:12px 20px; border-radius:999px; font-size:13px; font-weight:700;
+  box-shadow:var(--shadow); opacity:0; transition:opacity .25s ease, top .25s ease;
+  pointer-events:none; white-space:nowrap;
+}
+.toast.show{opacity:1; top:26px;}
+
+.empty{text-align:center; padding:40px 10px; color:var(--text-light);}
+.empty .em{font-size:40px; display:block; margin-bottom:10px;}
+.empty p{font-size:13px; line-height:1.6;}
+
+.plan-item{background:#FFF6EC; border-radius:var(--radius-md); padding:12px 14px; margin-bottom:10px;}
+.plan-item .t{font-size:13px; font-weight:700;}
+.plan-item .impact{font-size:12px; color:var(--green); font-weight:800; margin-top:4px;}
+.plan-total{
+  background:linear-gradient(160deg, var(--primary), var(--primary-dark)); color:#fff;
+  border-radius:var(--radius-md); padding:14px; text-align:center; margin-top:6px;
+}
+.plan-total .l{font-size:12px; opacity:0.9;}
+.plan-total .v{font-size:22px; font-weight:800; margin-top:2px;}
+
+.rate-input-row{display:flex; align-items:center; gap:8px;}
+.rate-input-row input{flex:1;}
+
+::-webkit-scrollbar{display:none;}
+
+@media print{
+  .topbar, .bottomnav, .fab, .no-print{display:none !important;}
+  body{padding-bottom:0; background:#fff;}
+  .page{max-width:100%;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">🍜</div>
+  <div class="titles">
+    <div class="main">唐沢やきそば</div>
+    <div class="sub" id="pageSub">原価・利益管理</div>
+  </div>
+</div>
+
+<!-- ================= HOME ================= -->
+<div class="page" id="page-home">
+  <div class="hero">
+    <div class="date" id="homeDate">-</div>
+    <div class="msg" id="homeGreeting">今日も美味しい一皿を😊</div>
+    <div class="steam"><span></span><span></span><span></span></div>
+    <div class="bowlmark">🍜</div>
+  </div>
+
+  <div id="celebrateBanner" class="advice-box hidden" style="margin-bottom:14px;"></div>
+
+  <div class="card">
+    <div class="score-wrap">
+      <div class="gauge">
+        <svg width="104" height="104" viewBox="0 0 104 104">
+          <circle cx="52" cy="52" r="44" fill="none" stroke="#F5EBDB" stroke-width="12"/>
+          <circle id="scoreArc" cx="52" cy="52" r="44" fill="none" stroke="#3FA875" stroke-width="12" stroke-linecap="round" stroke-dasharray="276" stroke-dashoffset="276"/>
+        </svg>
+        <div class="num"><b id="scoreNum">-</b><small>/ 100点</small></div>
+      </div>
+      <div class="score-comment" id="scoreComment">データを登録すると経営スコアが表示されます。</div>
+    </div>
+  </div>
+
+  <div class="section-title"><span class="em">📌</span>今日チェックすること</div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="num" id="statMenuCount">0</div><div class="lbl">登録メニュー数</div></div>
+    <div class="stat-card"><div class="num" id="statAvgCost">-</div><div class="lbl">平均原価率</div></div>
+    <div class="stat-card"><div class="num alert" id="statHighCost">0</div><div class="lbl">原価率30%超</div></div>
+    <div class="stat-card"><div class="num alert" id="statNoUpdate">0</div><div class="lbl">今月未更新</div></div>
+  </div>
+
+  <div class="section-title"><span class="em">💡</span>今日の経営アドバイス</div>
+  <div class="card tight" id="todayAdviceCard">読み込み中...</div>
+
+  <div class="section-title"><span class="em">🤖</span>AIにおまかせ</div>
+  <button class="btn btn-primary" onclick="openAIAdvice()">🔍 AIアドバイスを見る</button>
+  <div style="height:10px"></div>
+  <button class="btn btn-outline" onclick="openImprovePlan()">🛠 AI改善プランを見る</button>
+  <div style="height:10px"></div>
+  <button class="btn btn-wood" onclick="goto('report')">🧾 経営レポートを作成</button>
+</div>
+
+<!-- ================= MENU LIST ================= -->
+<div class="page hidden" id="page-menu">
+  <div class="legend-box">
+    <div class="legend-item"><span class="legend-dot green"></span><span><b>緑</b> 原価率20%以下</span></div>
+    <div class="legend-item"><span class="legend-dot yellow"></span><span><b>黄</b> 原価率21〜30%</span></div>
+    <div class="legend-item"><span class="legend-dot red"></span><span><b>赤</b> 原価率31%以上</span></div>
+  </div>
+  <div class="summarybar">
+    <div class="card"><div class="v" id="sumAvgCost">-</div><div class="l">平均原価率</div></div>
+    <div class="card"><div class="v" id="sumAvgProfit">-</div><div class="l">平均利益額</div></div>
+  </div>
+  <div class="chips" id="catChips">
+    <button class="chip active" data-cat="all">すべて</button>
+    <button class="chip" data-cat="焼きそば">🍜 焼きそば</button>
+    <button class="chip" data-cat="トッピング">🥚 トッピング</button>
+    <button class="chip" data-cat="ドリンク">🥤 ドリンク</button>
+    <button class="chip" data-cat="駄菓子・アイス">🍭 駄菓子・アイス</button>
+    <button class="chip" data-cat="その他">📦 その他</button>
+  </div>
+  <div id="menuListWrap"></div>
+</div>
+<button class="fab" id="fabAdd" onclick="startNewMenu()">＋</button>
+
+<!-- ================= REGISTER / EDIT ================= -->
+<div class="page hidden" id="page-edit">
+  <div class="section-title"><span class="em">📝</span>基本情報</div>
+  <div class="card">
+    <div class="field">
+      <label>メニュー名</label>
+      <input type="text" id="fName" placeholder="例）焼きそば（並）">
+    </div>
+    <div class="field">
+      <label>カテゴリ</label>
+      <div class="cat-select" id="fCatSelect">
+        <button type="button" class="cat-btn" data-cat="焼きそば"><span class="em">🍜</span>焼きそば</button>
+        <button type="button" class="cat-btn" data-cat="トッピング"><span class="em">🥚</span>トッピング</button>
+        <button type="button" class="cat-btn" data-cat="ドリンク"><span class="em">🥤</span>ドリンク</button>
+        <button type="button" class="cat-btn" data-cat="駄菓子・アイス"><span class="em">🍭</span>駄菓子<br>・アイス</button>
+        <button type="button" class="cat-btn" data-cat="その他"><span class="em">📦</span>その他</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>売価（税込・円）</label>
+      <input type="number" id="fPrice" placeholder="例）900" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label>1日の想定販売数（任意・改善プランの計算に使用）</label>
+      <input type="number" id="fDaily" placeholder="例）10" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label>コメント</label>
+      <textarea id="fComment" placeholder="メモなど"></textarea>
+    </div>
+  </div>
+
+  <div class="section-title"><span class="em">🥬</span>原価入力（食材）</div>
+  <div id="ingList"></div>
+  <button class="btn btn-outline" onclick="addIngredientRow()">＋ 食材を追加</button>
+
+  <div class="totalsbox">
+    <div class="row"><span>総原価</span><b id="calcCost">¥0</b></div>
+    <div class="row"><span>原価率</span><b id="calcCostRatio">0%</b></div>
+    <div class="row"><span>利益額</span><b id="calcProfit">¥0</b></div>
+    <div class="row"><span>利益率</span><b id="calcProfitRatio">0%</b></div>
+  </div>
+
+  <div class="section-title"><span class="em">💰</span>売価アドバイス</div>
+  <div class="card">
+    <div class="target-chips" id="targetChips">
+      <button class="target-chip" data-r="25">25%</button>
+      <button class="target-chip active" data-r="28">28%</button>
+      <button class="target-chip" data-r="30">30%</button>
+      <button class="target-chip" data-r="35">35%</button>
+    </div>
+    <div class="advice-box" id="priceAdviceBox">食材原価と売価を入力すると、おすすめ売価が表示されます。</div>
+  </div>
+
+  <div class="section-title"><span class="em">🎚</span>値上げシミュレーション</div>
+  <div class="card">
+    <div class="sim-price" id="simPriceLabel">¥900</div>
+    <input type="range" id="simSlider" min="0" max="2000" step="10" value="900">
+    <div class="sim-grid">
+      <div class="sim-item"><div class="l">原価率</div><div class="v" id="simCostRatio">-</div></div>
+      <div class="sim-item"><div class="l">利益額</div><div class="v" id="simProfit">-</div></div>
+      <div class="sim-item"><div class="l">利益率</div><div class="v" id="simProfitRatio">-</div></div>
+    </div>
+    <button class="btn btn-outline" style="margin-top:12px" onclick="applySimPrice()">この価格を売価に反映</button>
+  </div>
+
+  <div style="height:6px"></div>
+  <button class="btn btn-primary" onclick="saveMenu()">💾 保存する</button>
+  <div style="height:10px"></div>
+  <button class="btn btn-danger hidden" id="deleteMenuBtn" onclick="deleteCurrentMenu()">🗑 このメニューを削除</button>
+  <div style="height:6px"></div>
+  <button class="btn btn-outline" onclick="goto('menu')">キャンセルして戻る</button>
+</div>
+
+<!-- ================= HISTORY ================= -->
+<div class="page hidden" id="page-history">
+  <select class="select-full" id="histMenuSelect"></select>
+  <div class="card" id="histCard">
+    <div class="legend">
+      <span class="item"><span class="dotcol" style="background:#E8722C"></span>売価</span>
+      <span class="item"><span class="dotcol" style="background:#D9534F"></span>原価</span>
+      <span class="item"><span class="dotcol" style="background:#3FA875"></span>利益</span>
+      <span class="item"><span class="dotcol" style="background:#E0A730"></span>原価率(%)</span>
+    </div>
+    <canvas id="histCanvas" width="600" height="440"></canvas>
+    <table class="hist-table" id="histTable"></table>
+  </div>
+</div>
+
+<!-- ================= REPORT ================= -->
+<div class="page hidden" id="page-report">
+  <button class="btn btn-primary no-print" onclick="renderReport()">🧾 今月のレポートを作成</button>
+  <div style="height:14px"></div>
+  <div class="card" id="reportBody">
+    <div class="empty"><span class="em">📄</span><p>「レポートを作成」を押すと、今月の経営レポートが表示されます。</p></div>
+  </div>
+  <button class="btn btn-wood no-print" onclick="window.print()" id="printBtn" style="display:none;">🖨 印刷 / PDF保存</button>
+
+  <div class="section-title no-print"><span class="em">⚙️</span>データ管理</div>
+  <div class="card no-print">
+    <button class="btn btn-outline" onclick="exportCSV()">⬇ CSVエクスポート</button>
+    <div style="height:10px"></div>
+    <label class="btn btn-outline" style="display:flex;">
+      ⬆ CSVインポート
+      <input type="file" id="csvFile" accept=".csv" style="display:none" onchange="importCSV(event)">
+    </label>
+    <div style="height:10px"></div>
+    <button class="btn btn-danger" onclick="resetAllData()">⚠ すべてのデータを削除</button>
+  </div>
+</div>
+
+<div class="bottomnav">
+  <button class="navbtn active" data-p="home"><span class="ic">🏠</span>ホーム</button>
+  <button class="navbtn" data-p="menu"><span class="ic">📋</span>メニュー管理</button>
+  <button class="navbtn" data-p="history"><span class="ic">📊</span>履歴</button>
+  <button class="navbtn" data-p="report"><span class="ic">🧾</span>レポート</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===== AI advice modal ===== -->
+<div class="modal-bg hidden" id="aiModalBg">
+  <div class="modal">
+    <div class="modal-head"><h3>🤖 AIアドバイス</h3><button class="modal-close" onclick="closeModal('aiModalBg')">✕</button></div>
+    <div id="aiModalBody"></div>
+  </div>
+</div>
+
+<!-- ===== improve plan modal ===== -->
+<div class="modal-bg hidden" id="planModalBg">
+  <div class="modal">
+    <div class="modal-head"><h3>🛠 今月の改善プラン</h3><button class="modal-close" onclick="closeModal('planModalBg')">✕</button></div>
+    <div id="planModalBody"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   唐沢やきそば 原価・利益管理 - app.js
+   ========================================================= */
+
+const STORAGE_KEY = 'ktys_data_v1';
+const CATS = ['焼きそば','トッピング','ドリンク','駄菓子・アイス','その他'];
+const CAT_EMOJI = {'焼きそば':'🍜','トッピング':'🥚','ドリンク':'🥤','駄菓子・アイス':'🍭','その他':'📦'};
+
+let state = null;
+let currentEditId = null;
+let currentFilterCat = 'all';
+
+/* ---------- utils ---------- */
+function uid(){ return 'id' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function yen(n){ return '¥' + Math.round(n||0).toLocaleString('ja-JP'); }
+function pct(n){ return (Math.round((n||0)*10)/10) + '%'; }
+function ymNow(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); }
+function ymLabel(ym){ const [y,m]=ym.split('-'); return m + '月'; }
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function seededIndex(arrLen, salt){
+  const d = new Date();
+  const seed = d.getFullYear()*372 + (d.getMonth()+1)*31 + d.getDate() + salt;
+  return seed % arrLen;
+}
+
+/* ---------- data load / save ---------- */
+function loadData(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(raw){
+    try{ return JSON.parse(raw); }catch(e){ /* fall through to seed */ }
+  }
+  return seedData();
+}
+function saveData(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+function seedData(){
+  const ym = ymNow();
+  // [グループ名, サイズ, 原価, 売価]
+  const rows = [
+    ['焼きそば','並',150,580], ['焼きそば','中',195,730], ['焼きそば','大盛',240,880],
+    ['焼きそばセット','並',242,780], ['焼きそばセット','中',287,930], ['焼きそばセット','大盛',332,1080],
+    ['唐沢焼きそば','並',220,660], ['唐沢焼きそば','中',300,800], ['唐沢焼きそば','大盛',380,950],
+    ['唐沢焼きそばセット','並',312,860], ['唐沢焼きそばセット','中',392,1000], ['唐沢焼きそばセット','大盛',472,1150],
+    ['塩焼きそば','並',252,700], ['塩焼きそば','中',320,850], ['塩焼きそば','大盛',380,1000],
+    ['塩沢焼きそばセット','並',344,900], ['塩沢焼きそばセット','中',412,1050], ['塩沢焼きそばセット','大盛',477,1200],
+    ['野菜焼きそば','並',120,480], ['野菜焼きそば','中',165,630], ['野菜焼きそば','大盛',200,780],
+    ['野菜焼きそばセット','並',190,660], ['野菜焼きそばセット','中',270,800], ['野菜焼きそばセット','大盛',340,950]
+  ];
+  const menus = rows.map(r=>{
+    const [group, size, cost, price] = r;
+    return {
+      id: uid(),
+      name: group + '（' + size + '）',
+      category: '焼きそば',
+      price: price,
+      dailySales: 0,
+      comment: '原価は合算で登録済みです。食材ごとに分けたい場合は下の「原材料費（合算）」を編集・追加してください。',
+      ingredients:[
+        {id:uid(), name:'原材料費（合算）', supplier:'', maker:'', capacity:1, capacityUnit:'式', cost:cost, usage:1, usageUnit:'式'}
+      ],
+      history:[ {ym, cost, price} ]
+    };
+  });
+  return { menus, settings:{}, seeded:true };
+}
+
+/* ---------- calculations ---------- */
+function ingredientCost(ing){
+  const cap = parseFloat(ing.capacity);
+  const usage = parseFloat(ing.usage);
+  const cost = parseFloat(ing.cost);
+  if(!cap || cap<=0 || !usage || !cost) return 0;
+  return cost * (usage/cap);
+}
+function menuTotalCost(menu){
+  return (menu.ingredients||[]).reduce((s,i)=>s+ingredientCost(i),0);
+}
+function menuMetrics(menu){
+  const cost = menuTotalCost(menu);
+  const price = parseFloat(menu.price)||0;
+  const costRatio = price>0 ? (cost/price*100) : 0;
+  const profit = price - cost;
+  const profitRatio = price>0 ? (profit/price*100) : 0;
+  return {cost, price, costRatio, profit, profitRatio};
+}
+function costColor(ratio){
+  if(ratio<=20) return 'green';
+  if(ratio<=30) return 'yellow';
+  return 'red';
+}
+function costDot(ratio){
+  if(ratio<=20) return '🟢';
+  if(ratio<=30) return '🟡';
+  return '🔴';
+}
+function recommendedPrice(cost, targetRatio){
+  if(!cost || targetRatio<=0) return 0;
+  const raw = cost / (targetRatio/100);
+  return Math.round(raw/10)*10;
+}
+
+/* ---------- navigation ---------- */
+function goto(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+  document.getElementById('page-'+name).classList.remove('hidden');
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active', b.dataset.p===name));
+  document.getElementById('fabAdd').classList.toggle('hidden', name!=='menu');
+  const subs = {home:'今日の経営チェック', menu:'メニュー管理', edit: currentEditId?'メニュー編集':'メニュー登録', history:'原価・利益の推移', report:'AI経営レポート'};
+  document.getElementById('pageSub').textContent = subs[name] || '原価・利益管理';
+  if(name==='home') renderHome();
+  if(name==='menu') renderMenuList();
+  if(name==='history') renderHistoryPage();
+  if(name==='edit' && !currentEditId){ /* keep current form as-is for new entry */ }
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.navbtn').forEach(b=>{
+  b.addEventListener('click', ()=> goto(b.dataset.p));
+});
+document.querySelectorAll('.chip').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+    c.classList.add('active');
+    currentFilterCat = c.dataset.cat;
+    renderMenuList();
+  });
+});
+
+/* ---------- HOME ---------- */
+const GREETINGS = [
+  '今日も美味しい一皿を😊',
+  '利益は毎日の積み重ねです！',
+  '原価を知れば経営が変わります。',
+  '1円の改善が未来を変えます。',
+  '今日も一日、頑張りましょう！',
+  '小さな見直しが大きな利益に。',
+  'お客様の笑顔のために、今日も一皿。',
+  '学生さんが集まる、駄菓子屋さんの一日が始まります！',
+  '鉄板の一皿と、アイス・ジュースの笑顔を今日もお届け。'
+];
+const TODAY_ADVICE = [
+  '利益率30％以下の商品を確認しましょう。',
+  '今月は食材価格が上昇していないか確認しましょう。',
+  '口コミ返信を1件行いましょう。',
+  '利益率が高い商品の販売を強化しましょう。',
+  'セット販売の声掛けを増やしましょう。',
+  '原価を見直すだけで利益が改善する可能性があります。',
+  '毎日5分の確認が、1年後の利益を大きく変えます。',
+  '駄菓子・アイスコーナーの品揃えを見直してみましょう。',
+  '学生さんに人気の組み合わせをPOPで紹介してみましょう。'
+];
+
+function renderHome(){
+  document.getElementById('homeDate').textContent = todayStr();
+  document.getElementById('homeGreeting').textContent = GREETINGS[seededIndex(GREETINGS.length,0)];
+  document.getElementById('todayAdviceCard').textContent = '「' + TODAY_ADVICE[seededIndex(TODAY_ADVICE.length,17)] + '」';
+
+  const menus = state.menus;
+  const withPrice = menus.filter(m=>m.price>0);
+  const metrics = withPrice.map(m=>menuMetrics(m));
+  const avgCost = metrics.length ? metrics.reduce((s,x)=>s+x.costRatio,0)/metrics.length : 0;
+  const highCostCount = metrics.filter(x=>x.costRatio>30).length;
+  const ym = ymNow();
+  const noUpdate = menus.filter(m=>!(m.history||[]).some(h=>h.ym===ym)).length;
+
+  document.getElementById('statMenuCount').textContent = menus.length;
+  document.getElementById('statAvgCost').textContent = metrics.length ? pct(avgCost) : '-';
+  document.getElementById('statHighCost').textContent = highCostCount;
+  document.getElementById('statNoUpdate').textContent = noUpdate;
+
+  // score
+  const completeness = menus.length ? menus.filter(m=>(m.ingredients||[]).length>0).length/menus.length : 1;
+  const updateFreq = menus.length ? (menus.length-noUpdate)/menus.length : 1;
+  let score = 100;
+  score -= Math.max(0, avgCost-25)*2.2;
+  score -= highCostCount*4;
+  score -= (1-updateFreq)*20;
+  score -= (1-completeness)*15;
+  score = Math.max(0, Math.min(100, Math.round(score)));
+  document.getElementById('scoreNum').textContent = menus.length ? score : '-';
+  const circumference = 276;
+  const offset = menus.length ? circumference - (circumference*score/100) : circumference;
+  const arc = document.getElementById('scoreArc');
+  arc.style.stroke = score>=80?'#3FA875':(score>=60?'#E0A730':'#D9534F');
+  arc.setAttribute('stroke-dashoffset', offset);
+
+  let comment = '';
+  if(!menus.length){ comment = 'まずはメニューを登録してみましょう。'; }
+  else if(score>=85) comment = '非常に良い状態です。利益率も安定しています。この調子で月1回の原価見直しを続けましょう。';
+  else if(score>=70) comment = '良い状態です。原価率が高いメニューがないか、時々チェックしましょう。';
+  else if(score>=50) comment = '原価率が高い商品が増えています。価格設定を見直すことをおすすめします。';
+  else comment = '早めの見直しが必要です。原価率の高いメニューから優先的に対策しましょう。';
+  document.getElementById('scoreComment').textContent = comment;
+
+  // celebrate / warn banner: compare last two history points averaged
+  const banner = document.getElementById('celebrateBanner');
+  let improved = 0, worsened = 0;
+  menus.forEach(m=>{
+    const h = m.history||[];
+    if(h.length>=2){
+      const prev = h[h.length-2], last = h[h.length-1];
+      const prevRatio = prev.price>0 ? prev.cost/prev.price*100 : 0;
+      const lastRatio = last.price>0 ? last.cost/last.price*100 : 0;
+      if(lastRatio < prevRatio-0.5) improved++;
+      if(lastRatio > prevRatio+0.5) worsened++;
+    }
+  });
+  if(improved>0 && improved>=worsened){
+    banner.classList.remove('hidden','warn');
+    banner.textContent = '🎉 素晴らしい！' + improved + '件のメニューで利益率が改善しました！';
+  } else if(worsened>0){
+    banner.classList.remove('hidden');
+    banner.classList.add('warn');
+    banner.textContent = '🔴 ' + worsened + '件のメニューで原価率が上昇しています。売価または仕入価格を見直しましょう。';
+  } else {
+    banner.classList.add('hidden');
+  }
+}
+
+/* ---------- MENU LIST ---------- */
+function renderMenuList(){
+  const wrap = document.getElementById('menuListWrap');
+  let menus = state.menus.slice();
+  if(currentFilterCat!=='all') menus = menus.filter(m=>m.category===currentFilterCat);
+
+  const all = state.menus.filter(m=>m.price>0);
+  const metricsAll = all.map(m=>menuMetrics(m));
+  const avgCost = metricsAll.length ? metricsAll.reduce((s,x)=>s+x.costRatio,0)/metricsAll.length : 0;
+  const avgProfit = metricsAll.length ? metricsAll.reduce((s,x)=>s+x.profit,0)/metricsAll.length : 0;
+  document.getElementById('sumAvgCost').textContent = metricsAll.length ? pct(avgCost) : '-';
+  document.getElementById('sumAvgProfit').textContent = metricsAll.length ? yen(avgProfit) : '-';
+
+  if(!menus.length){
+    wrap.innerHTML = '<div class="empty"><span class="em">🍳</span><p>メニューがまだ登録されていません。<br>右下の＋ボタンから登録してみましょう。</p></div>';
+    return;
+  }
+  wrap.innerHTML = menus.map(m=>{
+    const met = menuMetrics(m);
+    const col = costColor(met.costRatio);
+    const noData = !(m.ingredients||[]).length;
+    return `<div class="menucard dot-${col}" onclick="editMenu('${m.id}')">
+      <div class="row1">
+        <div>
+          <div class="name">${esc(m.name||'（名称未設定）')}</div>
+          <div class="cat">${CAT_EMOJI[m.category]||'📦'} ${esc(m.category||'その他')}</div>
+        </div>
+        <div class="dot">${costDot(met.costRatio)}</div>
+      </div>
+      <div class="metrics">
+        <div class="metric">売価<b>${yen(met.price)}</b></div>
+        <div class="metric">原価<b>${yen(met.cost)}</b></div>
+        <div class="metric">原価率<b class="${col}">${pct(met.costRatio)}</b></div>
+        <div class="metric">利益<b>${yen(met.profit)}</b></div>
+        <div class="metric">利益率<b>${pct(met.profitRatio)}</b></div>
+      </div>
+      ${noData ? '<div class="badge-nodata">原価未入力</div>' : ''}
+    </div>`;
+  }).join('');
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function editMenu(id){
+  currentEditId = id;
+  const m = state.menus.find(x=>x.id===id);
+  if(!m) return;
+  loadMenuIntoForm(m);
+  document.getElementById('deleteMenuBtn').classList.remove('hidden');
+  goto('edit');
+}
+function startNewMenu(){
+  currentEditId = null;
+  loadMenuIntoForm({name:'', category:'焼きそば', price:'', dailySales:'', comment:'', ingredients:[]});
+  document.getElementById('deleteMenuBtn').classList.add('hidden');
+  goto('edit');
+}
+
+/* ---------- EDIT FORM ---------- */
+let formIngredients = [];
+function loadMenuIntoForm(m){
+  document.getElementById('fName').value = m.name||'';
+  document.getElementById('fPrice').value = m.price||'';
+  document.getElementById('fDaily').value = m.dailySales||'';
+  document.getElementById('fComment').value = m.comment||'';
+  document.querySelectorAll('#fCatSelect .cat-btn').forEach(b=>b.classList.toggle('active', b.dataset.cat===(m.category||'焼きそば')));
+  formIngredients = (m.ingredients||[]).map(i=>({...i}));
+  renderIngredientRows();
+  updateTotals();
+  document.getElementById('simSlider').value = m.price||900;
+  document.getElementById('simSlider').max = Math.max(2000, (parseFloat(m.price)||900)+500);
+  updateSim();
+}
+document.querySelectorAll('#fCatSelect .cat-btn').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('#fCatSelect .cat-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+  });
+});
+function getSelectedCat(){
+  const el = document.querySelector('#fCatSelect .cat-btn.active');
+  return el ? el.dataset.cat : '焼きそば';
+}
+function addIngredientRow(){
+  formIngredients.push({id:uid(), name:'', supplier:'', maker:'', capacity:'', capacityUnit:'g', cost:'', usage:'', usageUnit:'g'});
+  renderIngredientRows();
+}
+function removeIngredientRow(id){
+  formIngredients = formIngredients.filter(i=>i.id!==id);
+  renderIngredientRows();
+  updateTotals();
+}
+function renderIngredientRows(){
+  const wrap = document.getElementById('ingList');
+  if(!formIngredients.length){
+    wrap.innerHTML = '<div class="empty" style="padding:20px 10px;"><span class="em">🥬</span><p>「＋ 食材を追加」から原価の元になる食材を登録しましょう。</p></div>';
+    return;
+  }
+  wrap.innerHTML = formIngredients.map(ing=>`
+    <div class="ing-card" data-id="${ing.id}">
+      <button class="ing-remove" onclick="removeIngredientRow('${ing.id}')">✕</button>
+      <span class="miniLabel">食材名</span>
+      <input type="text" value="${esc(ing.name)}" placeholder="例）キャベツ" oninput="updateIngField('${ing.id}','name',this.value)">
+      <div class="grid2" style="margin-top:8px;">
+        <div><span class="miniLabel">仕入先</span><input type="text" value="${esc(ing.supplier)}" placeholder="例）〇〇青果店" oninput="updateIngField('${ing.id}','supplier',this.value)"></div>
+        <div><span class="miniLabel">メーカー</span><input type="text" value="${esc(ing.maker)}" placeholder="任意" oninput="updateIngField('${ing.id}','maker',this.value)"></div>
+      </div>
+      <div class="grid3">
+        <div><span class="miniLabel">容量</span><input type="number" value="${ing.capacity}" placeholder="1000" oninput="updateIngField('${ing.id}','capacity',this.value)"></div>
+        <div><span class="miniLabel">容量単位</span><input type="text" value="${esc(ing.capacityUnit)}" placeholder="g / ml / 枚" oninput="updateIngField('${ing.id}','capacityUnit',this.value)"></div>
+      </div>
+      <div class="grid3">
+        <div><span class="miniLabel">仕入価格（税込・円）</span><input type="number" value="${ing.cost}" placeholder="200" oninput="updateIngField('${ing.id}','cost',this.value)"></div>
+      </div>
+      <div class="grid3">
+        <div><span class="miniLabel">使用量</span><input type="number" value="${ing.usage}" placeholder="80" oninput="updateIngField('${ing.id}','usage',this.value)"></div>
+        <div><span class="miniLabel">使用量単位</span><input type="text" value="${esc(ing.usageUnit)}" placeholder="g / ml / 枚" oninput="updateIngField('${ing.id}','usageUnit',this.value)"></div>
+      </div>
+      <div class="ing-cost">この食材の原価：<b>${yen(ingredientCost(ing))}</b></div>
+    </div>
+  `).join('');
+}
+function updateIngField(id, field, value){
+  const ing = formIngredients.find(i=>i.id===id);
+  if(!ing) return;
+  ing[field] = ['capacity','cost','usage'].includes(field) ? value : value;
+  renderIngredientRows();
+  updateTotals();
+}
+function currentFormMenuObj(){
+  return {
+    price: parseFloat(document.getElementById('fPrice').value)||0,
+    ingredients: formIngredients
+  };
+}
+function updateTotals(){
+  const price = parseFloat(document.getElementById('fPrice').value)||0;
+  const cost = formIngredients.reduce((s,i)=>s+ingredientCost(i),0);
+  const costRatio = price>0 ? cost/price*100 : 0;
+  const profit = price - cost;
+  const profitRatio = price>0 ? profit/price*100 : 0;
+  const col = costColor(costRatio);
+  document.getElementById('calcCost').textContent = yen(cost);
+  const cr = document.getElementById('calcCostRatio');
+  cr.textContent = pct(costRatio); cr.className = col;
+  document.getElementById('calcProfit').textContent = yen(profit);
+  document.getElementById('calcProfitRatio').textContent = pct(profitRatio);
+  updatePriceAdvice(cost, price);
+  // keep slider baseline in sync if user hasn't touched price differently
+  const slider = document.getElementById('simSlider');
+  if(document.activeElement !== slider){
+    slider.value = price||900;
+    slider.max = Math.max(2000, (price||900)+500);
+    updateSim();
+  }
+}
+document.getElementById('fPrice').addEventListener('input', updateTotals);
+document.querySelectorAll('#fCatSelect .cat-btn').forEach(b=>b.addEventListener('click', updateTotals));
+
+let selectedTarget = 28;
+document.querySelectorAll('.target-chip').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    document.querySelectorAll('.target-chip').forEach(x=>x.classList.remove('active'));
+    c.classList.add('active');
+    selectedTarget = parseFloat(c.dataset.r);
+    updateTotals();
+  });
+});
+function updatePriceAdvice(cost, price){
+  const box = document.getElementById('priceAdviceBox');
+  if(!cost || cost<=0){
+    box.className = 'advice-box info';
+    box.textContent = 'まずは食材原価を入力してください。';
+    return;
+  }
+  const rec = recommendedPrice(cost, selectedTarget);
+  const currentRatio = price>0 ? cost/price*100 : 999;
+  if(price<=0){
+    box.className = 'advice-box info';
+    box.textContent = `原価率${selectedTarget}％を目標にする場合、おすすめ売価は${yen(rec)}です。`;
+    return;
+  }
+  if(rec > price){
+    const diff = rec - price;
+    box.className = 'advice-box warn';
+    box.textContent = `現在の売価${yen(price)}では原価率${pct(currentRatio)}で利益率が低めです。原価率${selectedTarget}％を目標にする場合、おすすめ売価は${yen(rec)}です。${diff<=100?`${Math.round(diff/10)*10}円だけ値上げすると、お客様への負担を抑えながら利益改善が期待できます。`:''}`;
+  } else if(rec < price){
+    box.className = 'advice-box';
+    box.textContent = `現在の売価${yen(price)}は原価率${pct(currentRatio)}で、目標の${selectedTarget}％より余裕があります。良い状態です！`;
+  } else {
+    box.className = 'advice-box';
+    box.textContent = `現在の売価${yen(price)}はちょうど目標原価率${selectedTarget}％に近い、適正な価格です。`;
+  }
+}
+
+/* slider simulation */
+document.getElementById('simSlider').addEventListener('input', updateSim);
+function updateSim(){
+  const price = parseFloat(document.getElementById('simSlider').value)||0;
+  document.getElementById('simPriceLabel').textContent = yen(price);
+  const cost = formIngredients.reduce((s,i)=>s+ingredientCost(i),0);
+  const costRatio = price>0 ? cost/price*100 : 0;
+  const profit = price - cost;
+  const profitRatio = price>0 ? profit/price*100 : 0;
+  const col = costColor(costRatio);
+  const crEl = document.getElementById('simCostRatio');
+  crEl.textContent = pct(costRatio);
+  crEl.style.color = col==='green'?'#3FA875':(col==='yellow'?'#B5790E':'#D9534F');
+  document.getElementById('simProfit').textContent = yen(profit);
+  document.getElementById('simProfitRatio').textContent = pct(profitRatio);
+}
+function applySimPrice(){
+  document.getElementById('fPrice').value = document.getElementById('simSlider').value;
+  updateTotals();
+  showToast('売価に反映しました');
+}
+
+function saveMenu(){
+  const name = document.getElementById('fName').value.trim();
+  if(!name){ showToast('メニュー名を入力してください'); return; }
+  const price = parseFloat(document.getElementById('fPrice').value)||0;
+  const cat = getSelectedCat();
+  const daily = parseFloat(document.getElementById('fDaily').value)||0;
+  const comment = document.getElementById('fComment').value;
+  const cost = formIngredients.reduce((s,i)=>s+ingredientCost(i),0);
+  const ym = ymNow();
+
+  let menu;
+  if(currentEditId){
+    menu = state.menus.find(x=>x.id===currentEditId);
+  } else {
+    menu = {id:uid(), history:[]};
+    state.menus.push(menu);
+    currentEditId = menu.id;
+  }
+  menu.name = name;
+  menu.category = cat;
+  menu.price = price;
+  menu.dailySales = daily;
+  menu.comment = comment;
+  menu.ingredients = formIngredients.map(i=>({
+    id:i.id, name:i.name, supplier:i.supplier, maker:i.maker,
+    capacity: parseFloat(i.capacity)||0, capacityUnit:i.capacityUnit,
+    cost: parseFloat(i.cost)||0,
+    usage: parseFloat(i.usage)||0, usageUnit:i.usageUnit
+  }));
+  menu.history = menu.history||[];
+  const existingIdx = menu.history.findIndex(h=>h.ym===ym);
+  if(existingIdx>=0) menu.history[existingIdx] = {ym, cost, price};
+  else menu.history.push({ym, cost, price});
+
+  saveData();
+  document.getElementById('deleteMenuBtn').classList.remove('hidden');
+  showToast('保存しました 💾');
+  goto('menu');
+}
+function deleteCurrentMenu(){
+  if(!currentEditId) return;
+  if(!confirm('このメニューを削除しますか？この操作は元に戻せません。')) return;
+  state.menus = state.menus.filter(m=>m.id!==currentEditId);
+  saveData();
+  currentEditId = null;
+  showToast('削除しました');
+  goto('menu');
+}
+
+/* ---------- HISTORY ---------- */
+function renderHistoryPage(){
+  const sel = document.getElementById('histMenuSelect');
+  sel.innerHTML = state.menus.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');
+  if(!state.menus.length){
+    document.getElementById('histCard').innerHTML = '<div class="empty"><span class="em">📊</span><p>メニューを登録すると、原価・利益の推移が表示されます。</p></div>';
+    return;
+  }
+  sel.value = state.menus[0].id;
+  drawHistory(sel.value);
+}
+document.getElementById('histMenuSelect').addEventListener('change', (e)=>drawHistory(e.target.value));
+function drawHistory(menuId){
+  const m = state.menus.find(x=>x.id===menuId);
+  if(!m) return;
+  const hist = (m.history||[]).slice(-12);
+  const canvas = document.getElementById('histCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const table = document.getElementById('histTable');
+  if(!hist.length){
+    ctx.fillStyle = '#93715A';
+    ctx.font = '16px sans-serif';
+    ctx.fillText('データがありません', 20, H/2);
+    table.innerHTML = '';
+    return;
+  }
+  const padL=44, padR=44, padT=20, padB=34;
+  const plotW = W-padL-padR, plotH = H-padT-padB;
+
+  const prices = hist.map(h=>h.price);
+  const costs = hist.map(h=>h.cost);
+  const profits = hist.map((h,i)=>h.price-h.cost);
+  const ratios = hist.map(h=>h.price>0?h.cost/h.price*100:0);
+  const maxYen = Math.max(...prices, ...costs, ...profits, 100) * 1.15;
+  const maxRatio = Math.max(...ratios, 40) * 1.15;
+
+  function xAt(i){ return padL + (hist.length<=1?plotW/2:plotW*i/(hist.length-1)); }
+  function yAtYen(v){ return padT + plotH - (v/maxYen*plotH); }
+  function yAtRatio(v){ return padT + plotH - (v/maxRatio*plotH); }
+
+  // axes
+  ctx.strokeStyle = '#F0E2D0'; ctx.lineWidth=1;
+  for(let g=0; g<=4; g++){
+    const y = padT + plotH*g/4;
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(W-padR,y); ctx.stroke();
+  }
+  ctx.fillStyle = '#93715A'; ctx.font = '11px sans-serif'; ctx.textAlign='center';
+  hist.forEach((h,i)=>{ ctx.fillText(ymLabel(h.ym), xAt(i), H-10); });
+
+  function drawLine(vals, colorFn, color){
+    ctx.strokeStyle = color; ctx.lineWidth=2.5; ctx.beginPath();
+    vals.forEach((v,i)=>{
+      const x = xAt(i), y = colorFn(v);
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    vals.forEach((v,i)=>{
+      const x=xAt(i), y=colorFn(v);
+      ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x,y,3.5,0,7); ctx.fill();
+    });
+  }
+  drawLine(prices, yAtYen, '#E8722C');
+  drawLine(costs, yAtYen, '#D9534F');
+  drawLine(profits, yAtYen, '#3FA875');
+  drawLine(ratios, yAtRatio, '#E0A730');
+
+  table.innerHTML = `<tr><th>月</th><th>売価</th><th>原価</th><th>利益</th><th>原価率</th></tr>` +
+    hist.map((h,i)=>`<tr><td>${ymLabel(h.ym)}</td><td>${yen(h.price)}</td><td>${yen(h.cost)}</td><td>${yen(profits[i])}</td><td>${pct(ratios[i])}</td></tr>`).join('');
+}
+
+/* ---------- AI ADVICE MODAL ---------- */
+function openAIAdvice(){
+  const menus = state.menus.filter(m=>m.price>0 && (m.ingredients||[]).length>0);
+  const body = document.getElementById('aiModalBody');
+  if(!menus.length){
+    body.innerHTML = '<div class="empty"><span class="em">🤖</span><p>原価が入力されたメニューがまだありません。メニュー登録から食材原価を入力してみましょう。</p></div>';
+    document.getElementById('aiModalBg').classList.remove('hidden');
+    return;
+  }
+  const metrics = menus.map(m=>({m, ...menuMetrics(m)}));
+
+  // ① high cost ratio menus
+  const highCost = metrics.filter(x=>x.costRatio>30).sort((a,b)=>b.costRatio-a.costRatio);
+  let html = '<div class="section-title" style="margin-top:0;"><span class="em">📈</span>原価率分析</div>';
+  if(highCost.length){
+    html += highCost.slice(0,3).map(x=>`<div class="advice-box warn" style="margin-bottom:8px;">「${esc(x.m.name)}」の原価率は${pct(x.costRatio)}です。目標の30％を上回っています。仕入価格が上昇している可能性があります。</div>`).join('');
+  } else {
+    html += '<div class="advice-box">原価率30％を超えるメニューはありません。良い状態です。</div>';
+  }
+
+  // ② price diagnosis for worst menu
+  const worst = metrics.slice().sort((a,b)=>b.costRatio-a.costRatio)[0];
+  const rec = recommendedPrice(worst.cost, 30);
+  html += '<div class="section-title"><span class="em">💰</span>売価診断</div>';
+  html += `<div class="advice-box info">「${esc(worst.m.name)}」現在の売価${yen(worst.price)}では利益率が低めです。原価率30％を目標にする場合、おすすめ売価は${yen(rec)}です。</div>`;
+
+  // ③ ingredient price trend (compare last two history entries by recomputing wasn't tracked per ingredient, use total cost trend)
+  html += '<div class="section-title"><span class="em">📦</span>原価変動分析</div>';
+  let trendHtml = '';
+  menus.forEach(m=>{
+    const h = m.history||[];
+    if(h.length>=2){
+      const prev=h[h.length-2], last=h[h.length-1];
+      const diff = last.cost-prev.cost;
+      if(Math.abs(diff)>=1){
+        trendHtml += `<div class="advice-box ${diff>0?'warn':''}" style="margin-bottom:8px;">「${esc(m.name)}」の原価が前月より${diff>0?yen(diff)+'増えています':yen(-diff)+'減っています'}。</div>`;
+      }
+    }
+  });
+  html += trendHtml || '<div class="advice-box">大きな原価の変動はありません。</div>';
+
+  // ④ profit ranking
+  const ranked = metrics.slice().sort((a,b)=>b.profit-a.profit);
+  html += '<div class="section-title"><span class="em">🏆</span>利益ランキング</div><div class="card tight">';
+  const medals=['🥇','🥈','🥉'];
+  ranked.slice(0,5).forEach((x,i)=>{
+    html += `<div class="rank-row"><span class="rank-medal">${medals[i]||(i+1)}</span><span class="rank-name">${esc(x.m.name)}</span><span class="rank-val">${yen(x.profit)}</span></div>`;
+  });
+  html += '</div>';
+  const low = ranked[ranked.length-1];
+  if(low && low.profitRatio<20){
+    html += `<div class="advice-box warn">「${esc(low.m.name)}」は利益率${pct(low.profitRatio)}と低めです。価格や原価の見直しをおすすめします。</div>`;
+  }
+
+  // ⑤ set proposal
+  const lowMargin = metrics.filter(x=>x.profitRatio<25).sort((a,b)=>a.profitRatio-b.profitRatio)[0];
+  const highMarginDrinkOrTop = metrics.filter(x=>['ドリンク','トッピング'].includes(x.m.category)).sort((a,b)=>b.profitRatio-a.profitRatio)[0];
+  html += '<div class="section-title"><span class="em">🎁</span>セット販売提案</div>';
+  if(lowMargin && highMarginDrinkOrTop){
+    html += `<div class="set-row"><span class="txt">「${esc(lowMargin.m.name)}」<span class="arrow">＋</span>「${esc(highMarginDrinkOrTop.m.name)}」のセットがおすすめです。</span></div>`;
+    html += `<div class="advice-box">${esc(highMarginDrinkOrTop.m.name)}を組み合わせることで、利益率の改善が期待できます。</div>`;
+  } else {
+    html += '<div class="advice-box">現状、特に組み合わせを提案するメニューはありません。</div>';
+  }
+
+  body.innerHTML = html;
+  document.getElementById('aiModalBg').classList.remove('hidden');
+}
+
+/* ---------- IMPROVE PLAN MODAL ---------- */
+function openImprovePlan(){
+  const menus = state.menus.filter(m=>m.price>0 && (m.ingredients||[]).length>0);
+  const body = document.getElementById('planModalBody');
+  if(!menus.length){
+    body.innerHTML = '<div class="empty"><span class="em">🛠</span><p>原価が入力されたメニューがまだありません。まずはメニューを登録しましょう。</p></div>';
+    document.getElementById('planModalBg').classList.remove('hidden');
+    return;
+  }
+  const metrics = menus.map(m=>({m, ...menuMetrics(m)}));
+  const DEFAULT_DAILY = 10;
+  let plans = [];
+  let total = 0;
+
+  // plan 1: raise price on worst cost-ratio menu
+  const worst = metrics.slice().sort((a,b)=>b.costRatio-a.costRatio)[0];
+  if(worst){
+    const daily = worst.m.dailySales || DEFAULT_DAILY;
+    const impact = 50*daily*30;
+    total += impact;
+    plans.push({t:`「${esc(worst.m.name)}」の売価を50円アップ`, v:impact});
+  }
+  // plan 2: reduce usage of the most costly ingredient in worst menu by 5%
+  if(worst && worst.m.ingredients && worst.m.ingredients.length){
+    const costed = worst.m.ingredients.map(i=>({i, c:ingredientCost(i)})).sort((a,b)=>b.c-a.c)[0];
+    if(costed && costed.c>0){
+      const saved = costed.c*0.05;
+      const daily = worst.m.dailySales || DEFAULT_DAILY;
+      const impact = saved*daily*30;
+      total += impact;
+      plans.push({t:`「${esc(worst.m.name)}」の${esc(costed.i.name)}の使用量を5％削減`, v:impact});
+    }
+  }
+  // plan 3: promote highest-margin drink/topping
+  const promo = metrics.filter(x=>['ドリンク','トッピング'].includes(x.m.category)).sort((a,b)=>b.profitRatio-a.profitRatio)[0];
+  if(promo){
+    const impact = promo.profit*3*30;
+    total += impact;
+    plans.push({t:`「${esc(promo.m.name)}」のセット販売を1日3件増やす`, v:impact});
+  }
+
+  let html = plans.map(p=>`<div class="plan-item"><div class="t">${p.t}</div><div class="impact">→ 月間利益予想 +${yen(p.v)}</div></div>`).join('');
+  html += `<div class="plan-total"><div class="l">合計改善効果（月間予想）</div><div class="v">+${yen(total)}</div></div>`;
+  html += `<p style="font-size:11px; color:#93715A; margin-top:10px; line-height:1.6;">※ 1日の想定販売数が未入力のメニューは、1日${DEFAULT_DAILY}食と仮定して計算しています。「登録」画面で実際の販売数を入力すると、より正確な予測になります。</p>`;
+  body.innerHTML = html;
+  document.getElementById('planModalBg').classList.remove('hidden');
+}
+function closeModal(id){ document.getElementById(id).classList.add('hidden'); }
+
+/* ---------- REPORT ---------- */
+function renderReport(){
+  const menus = state.menus.filter(m=>(m.ingredients||[]).length>0 && m.price>0);
+  const box = document.getElementById('reportBody');
+  const printBtn = document.getElementById('printBtn');
+  if(!menus.length){
+    box.innerHTML = '<div class="empty"><span class="em">📄</span><p>原価が入力されたメニューがまだありません。</p></div>';
+    printBtn.style.display='none';
+    return;
+  }
+  const metrics = menus.map(m=>({m,...menuMetrics(m)}));
+  const avgCost = metrics.reduce((s,x)=>s+x.costRatio,0)/metrics.length;
+  const avgProfitRatio = metrics.reduce((s,x)=>s+x.profitRatio,0)/metrics.length;
+  const totalProfit = metrics.reduce((s,x)=>s+x.profit,0);
+  const ym = ymNow();
+
+  // prev month averages from history
+  const now = new Date();
+  const prevYm = (new Date(now.getFullYear(), now.getMonth()-1, 1));
+  const prevYmStr = prevYm.getFullYear()+'-'+String(prevYm.getMonth()+1).padStart(2,'0');
+  let prevCostList=[];
+  menus.forEach(m=>{
+    const h = (m.history||[]).find(x=>x.ym===prevYmStr);
+    if(h && h.price>0) prevCostList.push(h.cost/h.price*100);
+  });
+  const prevAvgCost = prevCostList.length ? prevCostList.reduce((a,b)=>a+b,0)/prevCostList.length : null;
+
+  const highCost = metrics.slice().sort((a,b)=>b.costRatio-a.costRatio).slice(0,3);
+  const highProfit = metrics.slice().sort((a,b)=>b.profitRatio-a.profitRatio).slice(0,3);
+
+  let overall = '';
+  if(avgCost<=25) overall = '全体的に原価率は良好な水準です。この状態を維持しましょう。';
+  else if(avgCost<=30) overall = '平均原価率はやや高めです。原価率の高いメニューから見直しを検討しましょう。';
+  else overall = '平均原価率が高めです。売価の見直しや仕入先の再検討をおすすめします。';
+
+  const nextSteps = [];
+  if(highCost[0] && highCost[0].costRatio>30) nextSteps.push(`「${esc(highCost[0].m.name)}」の売価・仕入価格の見直し`);
+  nextSteps.push('利益率の高いメニューの販売強化・セット提案の実施');
+  nextSteps.push('食材価格の変動を月1回チェックする習慣づけ');
+
+  let diffHtml = '';
+  if(prevAvgCost!==null){
+    const diff = avgCost-prevAvgCost;
+    diffHtml = `<div class="report-line"><span>前月比（平均原価率）</span><b class="${diff>0?'diff-up':'diff-down'}">${diff>0?'+':''}${pct(diff)}</b></div>`;
+  }
+
+  box.innerHTML = `
+    <div class="report-header">
+      <div class="em">🧾</div>
+      <h2>唐沢やきそば 経営レポート</h2>
+      <div class="period">${ym.replace('-','年')}月 実績</div>
+    </div>
+    <div class="report-line"><span>平均原価率</span><b>${pct(avgCost)}</b></div>
+    <div class="report-line"><span>平均利益率</span><b>${pct(avgProfitRatio)}</b></div>
+    <div class="report-line"><span>登録メニュー合計利益額（1食あたり合計）</span><b>${yen(totalProfit)}</b></div>
+    ${diffHtml}
+    <div class="section-title"><span class="em">🔴</span>原価率が高い商品</div>
+    ${highCost.map(x=>`<div class="report-line"><span>${esc(x.m.name)}</span><b>${pct(x.costRatio)}</b></div>`).join('')}
+    <div class="section-title"><span class="em">🟢</span>利益率が高い商品</div>
+    ${highProfit.map(x=>`<div class="report-line"><span>${esc(x.m.name)}</span><b>${pct(x.profitRatio)}</b></div>`).join('')}
+    <div class="section-title"><span class="em">🤖</span>AIからの総評</div>
+    <div class="advice-box info">${overall}</div>
+    <div class="section-title"><span class="em">📌</span>来月やるべき改善ポイント</div>
+    ${nextSteps.map(s=>`<div class="report-line"><span>${s}</span></div>`).join('')}
+  `;
+  printBtn.style.display='block';
+}
+
+/* ---------- CSV EXPORT / IMPORT ---------- */
+function exportCSV(){
+  const rows = [['menuId','name','category','price','dailySales','comment','ingredientName','supplier','maker','capacity','capacityUnit','cost','usage','usageUnit']];
+  state.menus.forEach(m=>{
+    if(!(m.ingredients||[]).length){
+      rows.push([m.id,m.name,m.category,m.price,m.dailySales||0,m.comment||'','','','','','','','','']);
+    } else {
+      m.ingredients.forEach(ing=>{
+        rows.push([m.id,m.name,m.category,m.price,m.dailySales||0,m.comment||'',ing.name,ing.supplier||'',ing.maker||'',ing.capacity,ing.capacityUnit,ing.cost,ing.usage,ing.usageUnit]);
+      });
+    }
+  });
+  const csv = rows.map(r=>r.map(v=>{
+    const s = String(v==null?'':v);
+    return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+  }).join(',')).join('\n');
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = '唐沢やきそば_原価データ_'+ymNow()+'.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('CSVを書き出しました');
+}
+function parseCSVLine(line){
+  const result=[]; let cur=''; let inQ=false;
+  for(let i=0;i<line.length;i++){
+    const c = line[i];
+    if(inQ){
+      if(c==='"'){ if(line[i+1]==='"'){cur+='"'; i++;} else inQ=false; }
+      else cur+=c;
+    } else {
+      if(c==='"') inQ=true;
+      else if(c===','){ result.push(cur); cur=''; }
+      else cur+=c;
+    }
+  }
+  result.push(cur);
+  return result;
+}
+function importCSV(evt){
+  const file = evt.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      const text = e.target.result.replace(/^\uFEFF/,'');
+      const lines = text.split(/\r?\n/).filter(l=>l.length);
+      const header = parseCSVLine(lines[0]);
+      const idx = (k)=>header.indexOf(k);
+      const menuMap = {};
+      for(let i=1;i<lines.length;i++){
+        const cols = parseCSVLine(lines[i]);
+        const menuId = cols[idx('menuId')] || uid();
+        if(!menuMap[menuId]){
+          menuMap[menuId] = {
+            id: menuId,
+            name: cols[idx('name')]||'',
+            category: cols[idx('category')]||'その他',
+            price: parseFloat(cols[idx('price')])||0,
+            dailySales: parseFloat(cols[idx('dailySales')])||0,
+            comment: cols[idx('comment')]||'',
+            ingredients: [],
+            history: []
+          };
+        }
+        const ingName = cols[idx('ingredientName')];
+        if(ingName){
+          menuMap[menuId].ingredients.push({
+            id: uid(),
+            name: ingName,
+            supplier: cols[idx('supplier')]||'',
+            maker: cols[idx('maker')]||'',
+            capacity: parseFloat(cols[idx('capacity')])||0,
+            capacityUnit: cols[idx('capacityUnit')]||'',
+            cost: parseFloat(cols[idx('cost')])||0,
+            usage: parseFloat(cols[idx('usage')])||0,
+            usageUnit: cols[idx('usageUnit')]||''
+          });
+        }
+      }
+      const imported = Object.values(menuMap);
+      const ym = ymNow();
+      imported.forEach(m=>{
+        const cost = menuTotalCost(m);
+        m.history = [{ym, cost, price:m.price}];
+      });
+      if(!confirm(imported.length+'件のメニューを読み込みます。現在のデータに追加しますか？\n（キャンセルで中止）')) return;
+      state.menus = state.menus.concat(imported);
+      saveData();
+      showToast('CSVを読み込みました');
+      goto('menu');
+    }catch(err){
+      alert('CSVの読み込みに失敗しました。フォーマットをご確認ください。');
+    }
+  };
+  reader.readAsText(file, 'UTF-8');
+  evt.target.value = '';
+}
+function resetAllData(){
+  if(!confirm('本当にすべてのデータを削除しますか？この操作は元に戻せません。')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = seedData();
+  state.menus = [];
+  saveData();
+  showToast('データを削除しました');
+  goto('home');
+}
+
+/* ---------- init ---------- */
+function init(){
+  state = loadData();
+  saveData();
+  renderHome();
+  goto('home');
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+}
+init();
+</script>
+</body>
+</html>
